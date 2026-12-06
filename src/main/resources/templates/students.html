@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Campus Hub | Students & Exam Seating</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: #e2e8f0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+        }
+        .navbar-glass {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .form-control, .form-select {
+            background-color: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #f8fafc;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: rgba(15, 23, 42, 0.95);
+            border-color: #818cf8;
+            color: #fff;
+            box-shadow: 0 0 0 0.2rem rgba(129, 140, 248, 0.25);
+        }
+        .btn-neon {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+        .btn-neon:hover {
+            opacity: 0.9;
+            color: white;
+        }
+        .nav-pills .nav-link {
+            color: #94a3b8;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: #fff;
+        }
+        .branch-pill {
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+            color: #cbd5e1;
+        }
+        .branch-pill.active-branch {
+            background: #38bdf8;
+            color: #0f172a;
+            font-weight: 600;
+            border-color: #38bdf8;
+        }
+        .bench-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(129, 140, 248, 0.35);
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+        .bench-box:hover {
+            transform: translateY(-3px);
+            border-color: #38bdf8;
+        }
+        .table-dark-custom {
+            --bs-table-bg: transparent;
+            --bs-table-color: #e2e8f0;
+            --bs-table-border-color: rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-glass navbar-dark py-3 mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+        <span class="navbar-brand mb-0 h1 fs-4 fw-bold text-info">
+            <i class="bi bi-cpu-fill me-2"></i>Campus Hub
+        </span>
+        <ul class="nav nav-pills">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${activeTab == 'students'} ? 'active'" href="/students">
+                    <i class="bi bi-people-fill me-1"></i> Students
+                </a>
+            </li>
+            <li class="nav-item ms-2">
+                <a class="nav-link" th:classappend="${activeTab == 'seating'} ? 'active'" href="/seating?year=1">
+                    <i class="bi bi-grid-3x3-gap-fill me-1"></i> Exam Seating
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container pb-5">
+
+    <!-- SECTION 1: STUDENTS DIRECTORY & BRANCH FILTER -->
+    <div th:if="${activeTab == 'students'}">
+        <!-- Add / Edit Form -->
+        <div class="glass-card p-4 mb-4">
+            <h5 class="mb-3 text-info">
+                <i class="bi bi-person-plus-fill me-2"></i>
+                <span th:text="${student.id == 0} ? 'Add New Student' : 'Edit Student'">Add New Student</span>
+            </h5>
+            <form th:action="@{/students/save}" th:object="${student}" method="post" class="row g-3">
+                <input type="hidden" th:field="*{id}" />
+                <div class="col-md-3">
+                    <label class="form-label small text-secondary">Full Name</label>
+                    <input type="text" th:field="*{name}" class="form-control" placeholder="e.g. Riyaz" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small text-secondary">Branch</label>
+                    <select th:field="*{branch}" class="form-select" required>
+                        <option value="CSE">CSE</option>
+                        <option value="ECE">ECE</option>
+                        <option value="EEE">EEE</option>
+                        <option value="MECH">MECH</option>
+                        <option value="CIVIL">CIVIL</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small text-secondary">Year</label>
+                    <select th:field="*{year}" class="form-select" required>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-secondary">Roll No</label>
+                    <input type="text" th:field="*{rollNo}" class="form-control" placeholder="e.g. 242G1A04J0" required />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-neon w-100">
+                        <i class="bi bi-check2-circle me-1"></i>
+                        <span th:text="${student.id == 0} ? 'Add' : 'Update'">Save</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+		<!-- Branch Filter Buttons & Search Box -->
+		<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+		    <div class="d-flex flex-wrap gap-2">
+		        <button class="btn btn-sm rounded-pill px-3 branch-pill active-branch" onclick="filterBranch('ALL', this)">All Branches</button>
+		        <button class="btn btn-sm rounded-pill px-3 branch-pill" onclick="filterBranch('CSE', this)">CSE</button>
+		        <button class="btn btn-sm rounded-pill px-3 branch-pill" onclick="filterBranch('ECE', this)">ECE</button>
+		        <button class="btn btn-sm rounded-pill px-3 branch-pill" onclick="filterBranch('EEE', this)">EEE</button>
+		        <button class="btn btn-sm rounded-pill px-3 branch-pill" onclick="filterBranch('CSM', this)">CSM</button>
+		        <button class="btn btn-sm rounded-pill px-3 branch-pill" onclick="filterBranch('CSD', this)">CSD</button>
+		        <button class="btn btn-sm rounded-pill px-3 branch-pill" onclick="filterBranch('MECH', this)">MECH</button>
+		        <button class="btn btn-sm rounded-pill px-3 branch-pill" onclick="filterBranch('CIVIL', this)">CIVIL</button>
+		    </div>
+
+		    <div class="input-group" style="max-width: 280px;">
+		        <span class="input-group-text bg-dark border-secondary text-info">
+		            <i class="bi bi-search"></i>
+		        </span>
+		        <input type="text" id="nameSearch" class="form-control" placeholder="Search by name..." onkeyup="applyFilters()">
+		    </div>
+		</div>
+        <!-- Students Table -->
+        <div class="glass-card p-3">
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0" id="studentsTable">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Branch</th>
+                            <th>Year</th>
+                            <th>Roll No</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${students}" th:attr="data-branch=${s.branch}">
+                            <td class="text-secondary" th:text="${s.id}"></td>
+                            <td class="fw-semibold" th:text="${s.name}"></td>
+                            <td><span class="badge bg-info bg-opacity-25 text-info px-3 py-1 rounded-pill" th:text="${s.branch}"></span></td>
+                            <td><span class="badge bg-purple bg-opacity-25 text-light border border-secondary px-2 py-1" th:text="${s.year + ' Year'}"></span></td>
+                            <td class="font-monospace text-warning" th:text="${s.rollNo}"></td>
+                            <td class="text-center">
+                                <a th:href="@{/students/edit/{id}(id=${s.id})}" class="btn btn-outline-warning btn-sm me-1">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a th:href="@{/students/delete/{id}(id=${s.id})}" class="btn btn-outline-danger btn-sm"
+                                   onclick="return confirm('Sure ga delete cheyala?');">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+	<!-- SECTION 2: EXAM SEATING ARRANGEMENT -->
+	    <div th:if="${activeTab == 'seating'}">
+	        <div class="glass-card p-4 mb-4">
+	            <h5 class="mb-3 text-info"><i class="bi bi-layout-wtf me-2"></i>Exam Seating Generator (30/Room | 5×6 Matrix)</h5>
+	            <form action="/seating" method="get" class="row g-3 align-items-end">
+	                <div class="col-md-5">
+	                    <label class="form-label small text-secondary">Select Exam Year</label>
+	                    <select name="year" class="form-select">
+	                        <option value="1" th:selected="${selectedYear == 1}">1st Year Students</option>
+	                        <option value="2" th:selected="${selectedYear == 2}">2nd Year Students</option>
+	                        <option value="3" th:selected="${selectedYear == 3}">3rd Year Students</option>
+	                        <option value="4" th:selected="${selectedYear == 4}">4th Year Students</option>
+	                    </select>
+	                </div>
+	                <div class="col-md-3">
+	                    <button type="submit" class="btn btn-neon w-100">
+	                        <i class="bi bi-magic me-1"></i> Generate Seating
+	                    </button>
+	                </div>
+	            </form>
+	        </div>
+
+	        <div class="d-flex justify-content-between align-items-center mb-3">
+	            <h6 class="text-light mb-0">
+	                Showing Seating for <span class="text-info fw-bold" th:text="${selectedYear + ' Year'}"></span>
+	                (<span th:text="${totalYearStudents}"></span> Students | <span th:text="${#lists.size(rooms)}"></span> Rooms)
+	            </h6>
+	        </div>
+
+	        <div th:if="${#lists.isEmpty(rooms)}" class="glass-card p-5 text-center text-secondary">
+	            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+	            Ee year lo inka students leru. Mundu Students tab lo add cheyandi!
+	        </div>
+
+	        <!-- Room-wise 5x3 Benches (5x6 Seat Matrix) -->
+	        <div th:each="room, roomIter : ${rooms}" class="glass-card p-4 mb-4">
+	            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
+	                <h5 class="text-info mb-0">
+	                    <i class="bi bi-door-open-fill me-2"></i>
+	                    <span th:text="'Room ' + ${101 + roomIter.index}"></span>
+	                </h5>
+	                <span class="badge bg-info bg-opacity-25 text-info px-3 py-2">
+	                    15 Benches (5×6 Matrix)
+	                </span>
+	            </div>
+
+	            <div class="row row-cols-1 row-cols-md-3 g-3">
+	                <div class="col" th:each="bench, benchIter : ${room}">
+	                    <div class="bench-box p-3 h-100">
+	                        <div class="d-flex justify-content-between align-items-center mb-2 border-bottom border-secondary pb-1">
+	                            <small class="fw-bold text-warning" th:text="'Bench #' + ${benchIter.index + 1}"></small>
+	                            <small class="text-secondary" th:text="'Row ' + ${(benchIter.index / 3) + 1}"></small>
+	                        </div>
+	                        <div class="row g-2">
+	                            <div class="col-6" th:each="st : ${bench}">
+	                                <div class="p-2 rounded bg-dark border border-secondary h-100">
+	                                    <div class="fw-semibold text-truncate small" th:text="${st.name}" th:title="${st.name}"></div>
+	                                    <div class="font-monospace text-info" style="font-size: 0.75rem;" th:text="${st.rollNo}"></div>
+	                                    <span class="badge bg-primary bg-opacity-25 text-info mt-1" style="font-size: 0.65rem;" th:text="${st.branch}"></span>
+	                                </div>
+	                            </div>
+	                        </div>
+	                    </div>
+	                </div>
+	            </div>
+	        </div>
+	    </div>
+<script>
+    let selectedBranch = 'ALL';
+
+    function filterBranch(branch, btn) {
+        selectedBranch = branch;
+        document.querySelectorAll('.branch-pill').forEach(el => el.classList.remove('active-branch'));
+        btn.classList.add('active-branch');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const searchText = document.getElementById('nameSearch').value.toLowerCase().trim();
+
+        document.querySelectorAll('#studentsTable tbody tr').forEach(row => {
+            const rowBranch = row.getAttribute('data-branch');
+            const studentName = row.children[1].textContent.toLowerCase();
+
+            const matchesBranch = (selectedBranch === 'ALL' || rowBranch === selectedBranch);
+            const matchesName = studentName.includes(searchText);
+
+            row.style.display = (matchesBranch && matchesName) ? '' : 'none';
+        });
+    }
+</script>
+
+</body>
+</html>
